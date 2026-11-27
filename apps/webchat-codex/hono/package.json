@@ -1,0 +1,33 @@
+{
+  "name": "webchat-codex-hono",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.11",
+    "@hono/node-ws": "^1.3.1",
+    "@hono/zod-validator": "^0.7.6",
+    "@napi-rs/keyring": "^2.1.2",
+    "hono": "4.12.30",
+    "hono-vite-config": "workspace:*",
+    "immer": "10.2.0",
+    "invoke-protocol": "workspace:*",
+    "jose": "^6.2.18",
+    "openai": "^7.65.0",
+    "proper-lockfile": "^4.1.2",
+    "zod": "4.6.7",
+    "zustand": "5.0.13",
+    "zustand-lib": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/proper-lockfile": "^4.1.4",
+    "@vitejs/plugin-react": "^5.1.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.11"
+  }
+}

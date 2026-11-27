@@ -1,0 +1,22 @@
+{
+  "name": "responses-kasmvnc-chrome_web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 10011",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "antd": "^6.3.7",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^5.1.1",
+    "typescript": "^5.9.3",
+    "vite": "8.0.11"
+  }
+}

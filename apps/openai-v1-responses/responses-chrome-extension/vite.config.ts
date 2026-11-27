@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 
 const require = createRequire(import.meta.url);
 const chatgptMatches = ['https://chatgpt.com/*', 'https://*.chatgpt.com/*'];
+const honoMatches = ['https://10010.pm2.13520521413.store/*'];
 
 export default defineConfig({
     plugins: [{
@@ -41,8 +42,18 @@ export default defineConfig({
                     128: 'icons/128.png',
                 },
             },
-            host_permissions: chatgptMatches,
+            permissions: ['debugger'],
+            background: {
+                service_worker: 'src/background.ts',
+                type: 'module',
+            },
+            host_permissions: [...chatgptMatches, ...honoMatches],
             content_scripts: [{
+                matches: chatgptMatches,
+                js: ['src/content_scripts/page-network.ts'],
+                run_at: 'document_start',
+                world: 'MAIN',
+            }, {
                 matches: chatgptMatches,
                 js: ['src/content_scripts/index.ts'],
                 run_at: 'document_idle',

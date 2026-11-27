@@ -1,0 +1,16 @@
+{
+  "name": "webchat-codex-web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "antd": "^5.26.5",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "zustand": "5.0.13"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "typescript": "^5.9.3"
+  }
+}
