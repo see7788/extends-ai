@@ -508,6 +508,9 @@ importers:
 
   apps/webchat-codex/chrome-extension:
     dependencies:
+      axios:
+        specifier: ^1.21.1
+        version: 1.21.1
       immer:
         specifier: 10.2.0
         version: 10.2.0

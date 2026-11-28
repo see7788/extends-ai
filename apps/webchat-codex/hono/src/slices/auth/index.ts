@@ -3,18 +3,20 @@ import { sign, verify } from 'hono/jwt';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import { createFactory } from 'hono/factory';
+import store from '../../store';
 
 const factory = createFactory<{ Variables: { userId: string; jwt: string } }>();
 const jwtSecret = 'extends-ai-user-login-secret';
+const loginKey = 'userlogin';
+const refreshKey = 'userrefresh';
 const jwtStringZod = z.string().min(1);
 const jwtZod = z.object({ sub: z.string().min(1), kind: z.never().optional() });
 const refreshJwtZod = jwtZod.extend({ kind: z.literal('refresh') });
 const verifyJwt = async (jwt: z.infer<typeof jwtStringZod>) => jwtZod.parse(await verify(jwt, jwtSecret, 'HS256'));
 const verifyRefreshJwt = async (jwt: z.infer<typeof jwtStringZod>) => refreshJwtZod.parse(await verify(jwt, jwtSecret, 'HS256'));
 const signJwt = ({ sub }: z.infer<typeof jwtZod>) => sign({ sub, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7 }, jwtSecret, 'HS256');
+const signRefreshJwt = ({ sub }: z.infer<typeof jwtZod>) => sign({ sub, kind: 'refresh', iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 400 }, jwtSecret, 'HS256');
 const middleware = factory.createMiddleware(async (c, next) => {
-    const loginKey = 'userlogin';
-    const refreshKey = 'userrefresh';
     const jwt = getCookie(c, loginKey);
     if (jwt) {
         let verified = false;
@@ -63,13 +65,71 @@ else { const url=new URL(location.href); url.searchParams.set("userlogin", value
 </script>`);
 });
 
-const app = factory.createApp().post(
-    '/refreshJwt',
-    zValidator('json', jwtStringZod),
-    async c => {
-        const payload = await verifyRefreshJwt(c.req.valid('json'));
-        return c.text(await signJwt({ sub: payload.sub }));
-    },
-);
+const app = factory.createApp()
+    .post('/register', zValidator('json', z.object({
+        admin: z.string().min(1),
+        password: z.string().min(1),
+    }).strict()), async c => {
+        const { admin, password } = c.req.valid('json');
+        const state = store.getState();
+        if (Object.values(state.users).some((user) => user.admin === admin)) {
+            return c.json({ error: 'Account already exists' }, 409);
+        }
+
+        const id = Object.values(state.users)
+            .reduce((max, user) => Math.max(max, user.id), 0) + 1;
+        const userId = String(id);
+        store.setState((current) => {
+            current.users[userId] = {
+                id,
+                admin,
+                password,
+                chrome: {
+                    pid: 0,
+                    codex: {},
+                    extension: {
+                        login: [],
+                    },
+                },
+            };
+        });
+
+        return c.json({ userId }, 201);
+    })
+    .post('/login', zValidator('json', z.object({
+        admin: z.string().min(1),
+        password: z.string().min(1),
+    }).strict()), async c => {
+        const { admin, password } = c.req.valid('json');
+        const entry = Object.entries(store.getState().users)
+            .find(([, user]) => user.admin === admin && user.password === password);
+        if (!entry) return c.json({ error: 'Invalid credentials' }, 401);
+
+        const [userId] = entry;
+        const accessToken = await signJwt({ sub: userId });
+        const refreshToken = await signRefreshJwt({ sub: userId });
+        setCookie(c, 'userlogin', accessToken, { httpOnly: true, sameSite: 'Lax', maxAge: 60 * 60 * 24 * 7, path: '/' });
+        setCookie(c, 'userrefresh', refreshToken, { httpOnly: true, sameSite: 'Lax', maxAge: 60 * 60 * 24 * 400, path: '/' });
+        return c.json({ userId });
+    })
+    .post('/refreshJwt', async c => {
+        const refreshToken = getCookie(c, 'userrefresh');
+        if (!refreshToken) return c.json({ error: 'Refresh token required' }, 401);
+        try {
+            const payload = await verifyRefreshJwt(refreshToken);
+            const accessToken = await signJwt({ sub: payload.sub });
+            setCookie(c, 'userlogin', accessToken, { httpOnly: true, sameSite: 'Lax', maxAge: 60 * 60 * 24 * 7, path: '/' });
+            return c.json({ userId: payload.sub });
+        } catch {
+            deleteCookie(c, 'userrefresh', { path: '/' });
+            deleteCookie(c, 'userlogin', { path: '/' });
+            return c.json({ error: 'Invalid refresh token' }, 401);
+        }
+    })
+    .post('/logout', c => {
+        deleteCookie(c, 'userlogin', { path: '/' });
+        deleteCookie(c, 'userrefresh', { path: '/' });
+        return c.json({ ok: true });
+    });
 
 export default { factory, middleware, app, verifyJwt };

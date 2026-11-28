@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import honoReact2 from 'hono-vite-config/plugin';
+import honoReact2 from 'hono-vite-config/plugin2';
 
 export default defineConfig({
   plugins: [
@@ -9,7 +9,7 @@ export default defineConfig({
       hono: {
         external: [],
         path: './src/index.ts',
-        port: [8787, 8788],
+        port: 10000,
       },
       renderer: {
         paths: ['../honoweb/src/index.tsx'],
