@@ -1,12 +1,12 @@
 import hono from './declare/hono';
 import auth from "./slices/auth"
-import chrome from "./slices/chrome"
-const app = auth.factory.createApp()
+import sdk from "./slices/auth/sdk"
+import chrome from "./slices/llm"
+const app = sdk.createFactory().createApp()
 
 app.get('/health', (context) => context.json({ ok: true }));
-app.route("/",chrome.app)
+app.route("/", chrome.app)
 app.route('/', auth.app);
 const server = hono.honoServer(app);
 chrome.injectWebSocket(server);
-
 export default server;

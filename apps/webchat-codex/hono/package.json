@@ -2,6 +2,9 @@
   "name": "webchat-codex-hono",
   "private": true,
   "type": "module",
+  "exports": {
+    "./*": "./src/*/index.ts"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "vite build",
@@ -18,12 +21,15 @@
     "invoke-protocol": "workspace:*",
     "jose": "^6.2.18",
     "openai": "^7.65.0",
+    "peerjs": "^1.5.5",
     "proper-lockfile": "^4.1.2",
+    "ubuntu-lib": "workspace:*",
     "zod": "4.6.7",
     "zustand": "5.0.13",
     "zustand-lib": "workspace:*"
   },
   "devDependencies": {
+    "@types/node": "^24.10.1",
     "@types/proper-lockfile": "^4.1.4",
     "@vitejs/plugin-react": "^5.1.1",
     "tsx": "^4.20.0",

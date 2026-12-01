@@ -156,7 +156,7 @@ const app = new Hono<{
 
 const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
 
-app.use('/v1/*', users.middleware);
+app.use('/v1/*', users.cookieMiddleware);
 
 app.get('/v1/siwc/session', async (context) => {
         try {

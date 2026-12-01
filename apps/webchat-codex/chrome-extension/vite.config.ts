@@ -2,12 +2,15 @@
 import { createRequire } from 'node:module';
 import { crx, defineManifest } from '@crxjs/vite-plugin';
 import { defineConfig } from 'vite';
+import Peerjs from 'ubuntu-lib/peerjs/index';
+import Ports from 'ubuntu-lib/ports/index';
 
 const require = createRequire(import.meta.url);
 const chatgptMatches = ['https://chatgpt.com/*', 'https://*.chatgpt.com/*'];
-const honoMatches = ['https://10010.pm2.13520521413.store/*'];
+const devPort = 10007;
 
 export default defineConfig({
+    server: { port: devPort },
     plugins: [
         {
             name: 'extends-icons',
@@ -28,6 +31,8 @@ export default defineConfig({
                 });
             },
         },
+        new Peerjs().vitePlugin(devPort),
+        new Ports(devPort).writeFilePlugin({}),
         crx({
             manifest: defineManifest({
                 manifest_version: 3,
@@ -45,20 +50,12 @@ export default defineConfig({
                     },
                 },
                 permissions: ['debugger'],
-                background: {
-                    service_worker: 'src/background.ts',
-                    type: 'module',
-                },
-                host_permissions: [...chatgptMatches, ...honoMatches],
+                host_permissions: chatgptMatches,
                 content_scripts: [{
                     matches: chatgptMatches,
-                    js: ['src/content_scripts/page-network.ts'],
+                    js: ['src/page.ts'],
                     run_at: 'document_start',
                     world: 'MAIN',
-                }, {
-                    matches: chatgptMatches,
-                    js: ['src/content_scripts/index.ts'],
-                    run_at: 'document_idle',
                 }],
             }),
         })],

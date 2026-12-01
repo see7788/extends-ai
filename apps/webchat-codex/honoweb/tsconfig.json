@@ -1,5 +1,5 @@
 {
   "extends": "../../../tsconfig.webbase.json",
-  "compilerOptions": { "noEmit": true },
+  "compilerOptions": { "noEmit": true, "types": ["vite/client", "node"] },
   "include": ["./src/**/*.tsx"]
 }
