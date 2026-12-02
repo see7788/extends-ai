@@ -1,0 +1,1 @@
+function n(t){return typeof t=="string"}function e(t){return typeof t=="number"}function i(t){return typeof t=="function"}function r(t){return t!=null}function o(t){return Object.prototype.toString.call(t).slice(8,-1).toLowerCase()==="object"}export{n as a,o as i,i as n,e as r,r as t};

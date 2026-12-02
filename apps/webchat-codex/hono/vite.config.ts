@@ -15,7 +15,7 @@ export default defineConfig({
       hono: {
         external: [],
         path: './src/index.ts',
-        port: 10000,
+        port: devPort,
       },
       renderer: {
         paths: ['../honoweb/src/index.tsx'],

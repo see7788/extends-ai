@@ -1,5 +1,4 @@
-﻿import 'antd/dist/reset.css';
-import { App, Button, Card, Form, Input, Tabs, Typography } from 'antd';
+﻿import { App, Button, Card, Form, Input, Tabs, Typography } from 'antd';
 import { hc } from 'hono/client';
 import { useAsyncFn } from 'react-use';
 import { useState } from 'react';

@@ -5,7 +5,7 @@ import sdk from './sdk';
 
 const loginPath = '/webchat-codex-honoweb/auth';
 
-const cookieMiddleware = sdk.createFactory().createMiddleware(async (c, next) => {
+const cookieMiddleware = sdk.factory.createMiddleware(async (c, next) => {
     const users = store.getState().users;
     const cookieTool = sdk.authTools.cookie(c)
     const jwtTool = sdk.authTools.jwt
@@ -46,7 +46,7 @@ const cookieMiddleware = sdk.createFactory().createMiddleware(async (c, next) =>
     return c.json({ error: 'Unauthorized', loginUrl: loginPath }, 401);
 });
 
-const app = sdk.createFactory().createApp()
+const app = sdk.factory.createApp()
     .post('/register', zValidator('json', info.pick({ admin: true, password: true })), async c => {
         const cookieTool = sdk.authTools.cookie(c)
         const jwtTool = sdk.authTools.jwt

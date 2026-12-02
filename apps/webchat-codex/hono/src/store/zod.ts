@@ -4,10 +4,10 @@ const useInfo = z.object({
     id: z.number(),
     admin: z.string(),
     password: z.string(),
+    codex: z.object({
+        peerId: z.string(),
+    }).optional(),
     llm: z.object({
-        codex: z.object({
-            peerId: z.string(),
-        }),
         chrome: z.object({
             pid: z.number(),
             debugPort: z.number().optional(),

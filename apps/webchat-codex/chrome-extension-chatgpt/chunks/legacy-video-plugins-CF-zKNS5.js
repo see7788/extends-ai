@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["chunks/index.umd-C7qtB6YU.js","chunks/chunk-BHfsBFxk.js"])))=>i.map(i=>d[i]);
+import{r as n}from"./chunk-BHfsBFxk.js";import{i as o,n as a,s}from"./js-kernel-host-BEBQY6e0.js";function l(e){return a(this,void 0,void 0,function(){var t;return o(this,function(r){switch(r.label){case 0:return[4,s(()=>import("./index.umd-C7qtB6YU.js").then(i=>n(i.default)),__vite__mapDeps([0,1]))];case 1:return t=r.sent(),e._plugins=t,[2]}})})}export{l as loadLegacyVideoPlugins};

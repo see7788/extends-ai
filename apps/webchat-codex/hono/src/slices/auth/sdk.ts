@@ -10,7 +10,7 @@ const jwtZod = jwtSubjectZod.extend({
     exp: z.number().int().positive(),
 }).strict();
 const refreshJwtZod = jwtZod.extend({ kind: z.literal('refresh') }).strict();
-export type Variables = { userId: z.infer<typeof info>['id']; peerId: string | undefined };
+export type Variables = { userId: z.infer<typeof info>['id'] };
 class AuthTools {
     private readonly secret = 'extends-ai-user-login-secret';
     private readonly loginKey = 'userlogin';
@@ -23,7 +23,7 @@ class AuthTools {
         sign: ({ sub }: z.infer<typeof jwtSubjectZod>) => sign({ sub, iat: this.now(), exp: this.now() + this.accessTtl }, this.secret, 'HS256'),
         signRefresh: ({ sub }: z.infer<typeof jwtSubjectZod>) => sign({ sub, kind: 'refresh', iat: this.now(), exp: this.now() + this.refreshTtl }, this.secret, 'HS256'),
     };
-    public cookie(c: ContextBase<{ Variables: Variables }>) {
+    public cookie<T extends { Variables: Variables }>(c: ContextBase<T>) {
         return {
             getLogin: () => getCookie(c, this.loginKey),
             getRefresh: () => getCookie(c, this.refreshKey),
@@ -40,4 +40,4 @@ class AuthTools {
     private now() { return Math.floor(Date.now() / 1000); }
     private options(maxAge: number) { return { httpOnly: true, sameSite: 'Lax' as const, maxAge, path: '/' }; }
 }
-export default { createFactory: createFactory<{ Variables: Variables }>, authTools: new AuthTools() };
+export default { factory: createFactory<{ Variables: Variables }>(), authTools: new AuthTools() };

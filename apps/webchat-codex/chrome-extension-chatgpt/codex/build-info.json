@@ -1,0 +1,9 @@
+{
+  "build_flavor": "release",
+  "release_channel": "stable",
+  "sha": "0e955a03bb8b271991e2e69d45916ac520efcc71",
+  "target": "chrome-production",
+  "store": "chrome-web-store",
+  "store_id": "hehggadaopoacecdllhhajmbjkdcmajg",
+  "extension_id": "hehggadaopoacecdllhhajmbjkdcmajg"
+}

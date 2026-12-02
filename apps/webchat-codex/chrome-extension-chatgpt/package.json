@@ -1,0 +1,8 @@
+{
+  "name": "webchat-codex-chrome-extension-chatgpt",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "check": "node --check background.js && node --check content-scripts/hono-runtime-bridge.js && node --check content-scripts/hono-runtime-content.js && node --check content-scripts/chatgpt-runtime.js"
+  }
+}
