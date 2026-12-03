@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "webchat-codex-chrome-extension",
+  "version": "0.1.0",
+  "description": "把已登录的 ChatGPT 页面提供为 Responses 协议浏览器端点。",
+  "icons": {
+    "24": "icons/24.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_icon": {
+      "24": "icons/24.png",
+      "128": "icons/128.png"
+    }
+  },
+  "permissions": [
+    "debugger"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://*.chatgpt.com/*"
+  ],
+  "content_scripts": [
+    {
+      "js": [
+        "assets/index.ts-DPhNnqK6.js"
+      ],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://*.chatgpt.com/*"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://*.chatgpt.com/*",
+        "https://chatgpt.com/*"
+      ],
+      "resources": [
+        "assets/index.ts-DPhNnqK6.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}

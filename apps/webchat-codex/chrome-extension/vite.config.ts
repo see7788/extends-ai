@@ -4,7 +4,7 @@ import { crx, defineManifest } from '@crxjs/vite-plugin';
 import { defineConfig } from 'vite';
 import Peerjs from 'ubuntu-lib/peerjs/index';
 import Ports from 'ubuntu-lib/ports/index';
-
+import pkg from "./package.json"
 const require = createRequire(import.meta.url);
 const chatgptMatches = ['https://chatgpt.com/*', 'https://*.chatgpt.com/*'];
 const devPort = 10007;
@@ -36,7 +36,7 @@ export default defineConfig({
         crx({
             manifest: defineManifest({
                 manifest_version: 3,
-                name: 'ChatGPT Responses Bridge',
+                name: pkg.name,
                 version: '0.1.0',
                 description: '把已登录的 ChatGPT 页面提供为 Responses 协议浏览器端点。',
                 icons: {
@@ -53,7 +53,7 @@ export default defineConfig({
                 host_permissions: chatgptMatches,
                 content_scripts: [{
                     matches: chatgptMatches,
-                    js: ['src/page.ts'],
+                    js: ['src/page/chatgpt.com/index.ts'],
                     run_at: 'document_start',
                     world: 'MAIN',
                 }],

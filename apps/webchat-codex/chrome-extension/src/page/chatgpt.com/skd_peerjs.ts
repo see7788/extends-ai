@@ -1,10 +1,46 @@
 import Peer from 'peerjs';
 import type { ResponseCreateParamsStreaming, ResponseStreamEvent } from 'openai/resources/responses/responses';
 import sdk from './sdk';
-import declare from './declare/__declare__';
+import declare from '../../declare/__declare__';
 
 const peer = new Peer(declare.peerjs);
-peer.on('open', id => console.log('[webchat-codex] PeerJS id:', id));
+peer.on('open', id => {
+  console.log('[webchat-codex] PeerJS id:', id);
+
+  const addPeerIdButton = () => {
+    if (document.getElementById('webchat-codex-peer-id-button')) return;
+
+    const button = document.createElement('button');
+    button.id = 'webchat-codex-peer-id-button';
+    button.type = 'button';
+    button.textContent = '复制 Peer ID';
+    button.title = id;
+    Object.assign(button.style, {
+      position: 'fixed',
+      right: '16px',
+      bottom: '16px',
+      zIndex: '2147483647',
+      padding: '8px 12px',
+      border: '1px solid #d1d5db',
+      borderRadius: '8px',
+      background: '#ffffff',
+      color: '#111827',
+      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+      cursor: 'pointer',
+      font: '13px sans-serif',
+    });
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(id);
+      const originalText = button.textContent;
+      button.textContent = '已复制 Peer ID';
+      window.setTimeout(() => { button.textContent = originalText; }, 1500);
+    });
+    document.body.appendChild(button);
+  };
+
+  if (document.body) addPeerIdButton();
+  else document.addEventListener('DOMContentLoaded', addPeerIdButton, { once: true });
+});
 peer.on('error', error => console.error('[webchat-codex] PeerJS error:', error));
 peer.on('disconnected', () => peer.reconnect());
 peer.on('connection', connection => {

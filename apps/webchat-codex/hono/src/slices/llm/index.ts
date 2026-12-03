@@ -1,21 +1,23 @@
 ﻿
 import { createNodeWebSocket } from '@hono/node-ws';
+import  { Hono } from 'hono';
 import type { Context } from 'hono';
 import auth from "../auth"
-import { type DataConnection } from 'peerjs';
-import sdk, { Variables as Variables2 } from "../auth/sdk"
 import store from '../../store';
 import { createFactory } from 'hono/factory';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
 import type { ResponseCreateParamsStreaming, ResponseStreamEvent, ResponseErrorEvent } from 'openai/resources/responses/responses';
 import peerjs from "./peer"
+import userInfo from "../../store/zod"
 import { responseRequestValidator_zod, responseStreamEvent_zod } from "./zod"
+import jwt,{type Variables} from "./peerIdTool"
 // import { hc } from 'hono/client';
-type Variables = { Variables: Variables2 & { peerId: string } }
-const factory = createFactory<Variables>()
-const llm = factory.createApp()
+const llm = jwt.factory.createApp()
 const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app: llm });
 const app = llm.basePath("/llm")
-    .get('/v1/responses', factory.createMiddleware(async (context, next) => {
+    //codex api
+    .get('/v1/responses', jwt.factory.createMiddleware(async (context, next) => {
         const token = context.req
             .header('Authorization')
             ?.match(/^Bearer\s+(.+)$/i)?.[1];
@@ -38,7 +40,7 @@ const app = llm.basePath("/llm")
             return context.json({ error: 'Unauthorized' }, 401);
         }
     }),
-        upgradeWebSocket((context: Context<Variables>) => {
+        upgradeWebSocket((context: Context<{ Variables: Variables }>) => {
             let wsError: (data: Pick<ResponseErrorEvent, 'code' | 'message' | 'param'> & { status?: number }) => void = () => { };
             const peerId = context.get("peerId")
             const dataConnection = peerjs.connect(peerId);
@@ -94,7 +96,8 @@ const app = llm.basePath("/llm")
                 }
             };
         }))
-    .post('/token/refresh', factory.createMiddleware(async (context, next) => {
+    //
+    .post('/token/refresh', zValidator('json', z.string().min(1)), jwt.factory.createMiddleware(async (context, next) => {
         const token = context.req
             .header('Authorization')
             ?.match(/^Bearer\s+(.+)$/i)?.[1];
@@ -113,18 +116,21 @@ const app = llm.basePath("/llm")
     }),
         async context => {
             const userId = context.get('userId');
+            context.req.valid('json');
             const accessToken = await sdk.authTools.jwt.sign({ sub: userId });
             return context.json({ accessToken });
         })
-    .get('/config_toml', auth.cookieMiddleware,
+    //下载配置
+    .get('/config_toml', auth.cookieMiddleware, zValidator('query', userInfo.shape.codex.unwrap().pick({ peerId: true })),
         ctx => {
+            const { peerId } = ctx.req.valid('query');
             const cookieTool = sdk.authTools.cookie(ctx);
             const refreshToken = cookieTool.getRefresh();
             if (!refreshToken) return ctx.json({ error: 'Codex refresh token required' }, 401);
             const honoOrigin = new URL(ctx.req.url).origin;
             const authUrl = new URL('/llm/token/refresh', honoOrigin).toString();
             const baseUrl = new URL('/llm/v1/responses', honoOrigin).toString();
-            const authScript = `(async()=>{const r=await fetch(${JSON.stringify(authUrl)},{method:"POST",headers:{authorization:${JSON.stringify(`Bearer ${refreshToken}`)}}});if(!r.ok)throw new Error("Codex authentication failed: "+r.status);const d=await r.json();if(typeof d.accessToken!=="string")throw new Error("Hono did not return an access token");process.stdout.write(d.accessToken)})().catch(e=>{console.error(e);process.exitCode=1})`;
+            const authScript = `(async()=>{const r=await fetch(${JSON.stringify(authUrl)},{method:"POST",headers:{authorization:${JSON.stringify(`Bearer ${refreshToken}`)},"content-type":"application/json"},body:${JSON.stringify(JSON.stringify(peerId))}});if(!r.ok)throw new Error("Codex authentication failed: "+r.status);const d=await r.json();if(typeof d.accessToken!=="string")throw new Error("Hono did not return an access token");process.stdout.write(d.accessToken)})().catch(e=>{console.error(e);process.exitCode=1})`;
             const config = [
                 'model = "auto"',
                 'model_provider = "chatgpt-web"',

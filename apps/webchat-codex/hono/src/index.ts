@@ -1,6 +1,6 @@
 ﻿import hono from './declare/hono';
 import auth from "./slices/auth"
-import sdk from "./slices/auth/sdk"
+import sdk from "./slices/auth/userIdTool"
 import llm from "./slices/llm"
 const app = sdk.factory.createApp()
 
